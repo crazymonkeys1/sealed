@@ -38,6 +38,13 @@ async function chat(user: string) {
 }
 
 export async function suggestGifts(about: string, budget: number) {
+  if (!process.env.XAI_API_KEY) {
+    return [
+      { brand: "PlayStation", amount: Math.min(budget, 50), reason: "Elf pick. Looks planned." },
+      { brand: "Amazon", amount: Math.min(budget, 25), reason: "Nobody questions Amazon." },
+      { brand: "Spotify", amount: Math.min(budget, 15), reason: "Small, fast, still a gift." },
+    ];
+  }
   const json = await chat(
     `Pick 3 gifts. Allowed brands only: ${CATALOG_BRANDS.join(", ")}. Person: ${about}. Budget USD: ${budget}. Return {"picks":[{"brand":"","amount":0,"reason":""}]}. Amounts are whole dollars, at or below budget.`,
   );
@@ -61,6 +68,9 @@ export async function writeCard(input: {
   amount: string;
   tone: string;
 }) {
+  if (!process.env.XAI_API_KEY) {
+    return `${input.name}, this ${input.brand} $${input.amount} was totally planned.`;
+  }
   const json = await chat(
     `Write a 1-2 sentence gift card message. Tone: ${input.tone}. Recipient: ${input.name}. About them: ${input.about || "unknown"}. Gift: ${input.brand} $${input.amount}. Return {"message":""}. Do not mention gift cards, codes, or 1Password.`,
   );
